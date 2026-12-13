@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{%- macro print_entry(entry) -%}
+{%- component print_entry(config: map, entry: map) -%}
 {% set tags = entry.tags %}
 <li class="publication-item" id="{{ entry.citation_key }}"><span class="publication-title">{{ tags.title | replace(from="{", to="") | replace(from="}", to="") }}</span>
     {%- if tags.addendum -%}
-        {%- if tags.addendum | lower == "best paper award" %} <i class="fa-solid fa-award" title="Best paper award"></i>
+        {%- if tags.addendum | lower is containing(pat="award") %} <i class="fa-solid fa-award" title= "{{ tags.addendum }}"></i>
         {%- endif -%}
     {%- endif -%}
     {%- if tags.doi %} <a href="https://doi.org/{{ tags.doi | safe }}"><i class="ai ai-doi" title="DOI"></i></a>
@@ -47,8 +47,8 @@
             {% endif -%}
             {%- set_global is_after_others = false -%}
             {%- set name = author | split(pat=",") -%}
-            {%- set initial = name.1 | default(value="") | truncate(length=2, end="") -%}
-            {%- set author_str = name.0 ~ "," ~ initial ~ "." | trim %}
+            {%- set initial = name[1] | default(value="") | truncate(length=2, end="") -%}
+            {%- set author_str = name[0] ~ "," ~ initial ~ "." | trim %}
             {%- if author == config.extra.publication.author -%}
                 {%- set author_class = "highlighted-author" -%}
             {%- else -%}
@@ -59,21 +59,21 @@
     {%- endfor -%}
     </span><br>
     {%- if entry.entry_type == "inproceedings" -%}
-        <span class="publication-venue">{{ tags.booktitle | replace(from="\", to="") }}</span>, <span class="publication-year">{{ tags.date | truncate(length=4, end="") }}</span>
+        <span class="publication-venue">{{ tags.booktitle | replace(from="\\", to="") }}</span>, <span class="publication-year">{{ tags.date | truncate(length=4, end="") }}</span>
     {%- elif entry.entry_type == "article" -%}
-        <span class="publication-venue">{{ tags.journal | replace(from="\", to="") }}</span> <span class="publication-volume">{{ tags.volume -}}
+        <span class="publication-venue">{{ tags.journal | replace(from="\\", to="") }}</span> <span class="publication-volume">{{ tags.volume -}}
         </span>
         {%- if tags.pages -%}
             , {{ tags.pages | replace(from="--", to="&ndash;") | safe }}
         {%- endif -%}
         <span class="publication-year"> ({{ tags.year }})</span>
     {%- elif entry.entry_type == "inbook" -%}
-        In <span class="publication-venue">{{ tags.booktitle | replace(from="\", to="") }}</span>, {{ tags.pages | replace(from="--", to="&ndash;") | safe }}, {{ tags.publisher }}, <span class="publication-year">{{ tags.year }}</span>
+        In <span class="publication-venue">{{ tags.booktitle | replace(from="\\", to="") }}</span>, {{ tags.pages | replace(from="--", to="&ndash;") | safe }}, {{ tags.publisher }}, <span class="publication-year">{{ tags.year }}</span>
     {%- elif entry.entry_type == "misc" -%}
         <span class="publication-year">{{ tags.year }}</span>
     {%- endif -%}
 </li>
-{%- endmacro -%}
+{%- endcomponent -%}
 
 {% block style %}
 <style>
@@ -247,7 +247,7 @@
         <ul class="publication-list">
             {%- for entry in data.bibliographies -%}
                 {%- if entry.entry_type == "inproceedings" or entry.entry_type == "article" -%}
-                    {{ self::print_entry(entry=entry) }}
+                    {{ <print_entry config entry /> }}
                 {%- endif -%}
             {%- endfor -%}
         </ul>
@@ -256,7 +256,7 @@
             <ul class="publication-list">
                 {%- for entry in data.bibliographies -%}
                     {%- if entry.entry_type == "inbook" -%}
-                        {{ self::print_entry(entry=entry) }}
+                        {{ <print_entry config entry /> }}
                     {%- endif -%}
                 {%- endfor -%}
             </ul>
@@ -266,7 +266,7 @@
             <h2 id="misc">Preprints</h2>
             <ul class="publication-list">
                 {%- for entry in data.bibliographies -%}
-                    {{ self::print_entry(entry=entry) }}
+                    {{ <print_entry config entry /> }}
                 {%- endfor -%}
             </ul>
         {% endif %}

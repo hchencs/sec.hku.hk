@@ -3,7 +3,7 @@ title = "Open positions"
 page_template = "page.html"
 +++
 
-To apply for the positions below, please fill out this [form](https://bcng518bc2ky.feishu.cn/share/base/form/shrcnaDxxKTj3N3crqoWXxKdyhc) .
+[Apply](https://bcng518bc2ky.feishu.cn/share/base/form/shrcnaDxxKTj3N3crqoWXxKdyhc) for the positions below.
 
 ## Postdoc
 

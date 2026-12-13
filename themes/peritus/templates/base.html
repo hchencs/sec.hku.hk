@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title>{% if page.title %}{{ page.title }} | {% endif %}{{ config.title }}</title>
+    <title>{% if page?.title %}{{ page.title }} | {% endif %}{{ config.title }}</title>
     <meta name="description"
-        content="{% if page.description %}{{ page.description }}{% elif section.description %}{{ section.description }}{% else %}{{ config.description }}{% endif %}">
+        content="{{ page?.description or section?.description or config.description }}">
 
     <!-- CSS -->
     <link rel="stylesheet" href="{{ get_url(path="style.css") }}">
